@@ -85,7 +85,7 @@
       visibility: hidden;
       opacity: 0;
       position: absolute;
-      bottom: calc(100% + 8px);
+      top: calc(100% + 8px);
       left: 50%;
       transform: translateX(-50%);
       width: 280px;
@@ -302,20 +302,19 @@
     <div class="card">
       <div class="card-header">
         <span>Normal Distribution Calculator</span>
-        <span class="tip-wrap" tabindex="0">
-          <span class="tip-icon">i</span>
-          <span class="tip-box">
-            First, enter the mean and standard deviation (or standard error) you're dealing with. Note that if the graph goes away, that means you have something wrong (like an invalid St. Dev or a non-number in a box somewhere).
-          </span>
-        </span>
-      </div>
+        </div>
       <div class="card-body">
         <div class="top-grid">
           <div>
             <div class="param-inputs">
               <div>
-                <label class="field-label" for="mean">Mean</label>
-                <input id="mean" type="text" value="0" />
+                <label class="field-label" for="mean">Mean
+                <span class="tip-wrap" tabindex="0">
+          <span class="tip-icon">&#x2754;</span>
+          <span class="tip-box">
+            First, enter the mean and standard deviation (or standard error) you're dealing with. Note that all boxes require numeric entries (and that St. Dev/Err must be >0).
+          </span>
+        </span></label><input id="mean" type="text" value="0" />
               </div>
               <div>
                 <label class="field-label" for="sd">St. Dev/Err</label>
@@ -339,26 +338,20 @@
           <div>
             <label class="field-label" for="ltarea">
               <span>Left area</span>
-              <span class="tip-wrap" tabindex="0">
-                <span class="tip-icon">?</span>
-                <span class="tip-box">
-                  Remember, any invalid (usually, non-numeric) entries in the boxes will make the graph go away.
-                </span>
-              </span>
-            </label>
+              </label>
             <input id="ltarea" type="text" value="0.1586553" />
           </div>
           <div class="spacer"></div>
           <div>
             <label class="field-label" for="mdarea_display">
               <span>Middle area</span>
-              <span class="tip-wrap" tabindex="0">
-                <span class="tip-icon">!</span>
+                            <span class="tip-wrap" tabindex="0">
+                <span class="tip-icon">&#x2754;</span>
                 <span class="tip-box">
-                  For funsies, see if you can make the middle area negative and think what that means for how this is calculated (and how it shows up in the graph).
+                  Note that you are not able to adjust the middle area directly. Instead, if you want a certain amount in the middle, think about what all three areas should add up to and split it evenly to the right and left.
                 </span>
               </span>
-            </label>
+              </label>
             <input id="mdarea_display" type="text" value="0.682689" readonly />
           </div>
           <div class="spacer"></div>
@@ -375,6 +368,12 @@
             <span>Show left tail</span>
           </label>
           <button id="areas" type="button" class="btn">Update areas</button>
+          <span class="tip-wrap" tabindex="0">
+                <span class="tip-icon">&#128161;</span>
+                <span class="tip-box">
+                  For funsies, see if you can make the middle area negative and think what that means for how this is calculated (and how it shows up in the graph).
+                </span>
+              </span>
           <div class="spacer"></div>
           <label class="switch-label" for="rttail">
             <input id="rttail" type="checkbox" checked />
