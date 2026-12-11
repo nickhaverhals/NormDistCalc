@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Normal Distribution Calculator</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --card-bg: #ffffff;
+      --border: #dee2e6;
+      --text: #212529;
+      --muted: #6c757d;
+      --primary: #0d6efd;
+      --primary-hover: #0b5ed7;
+      --readonly-bg: #e9ecef;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 1.25rem;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      overflow: visible;
+    }
+
+    .card-header {
+      padding: 0.75rem 1.1rem;
+      background-color: rgba(0,0,0,0.02);
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .card-body {
+      padding: 1.1rem;
+    }
+
+    /* Tooltips */
+    .tip-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      cursor: help;
+    }
+
+    .tip-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #495057;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      font-style: normal;
+      user-select: none;
+    }
+
+    .tip-box {
+      visibility: hidden;
+      opacity: 0;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 280px;
+      background: #212529;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 400;
+      padding: 0.55rem 0.7rem;
+      border-radius: 0.375rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+      z-index: 100;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .tip-wrap:hover .tip-box,
+    .tip-wrap:focus-within .tip-box {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* Top Card Grid */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    .param-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .logo-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 110px;
+    }
+
+    .logo-box img {
+      max-width: 100%;
+      height: auto;
+      max-height: 150px;
+    }
+
+    /* Form Controls */
+    label.field-label {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.95rem;
+      border: 1px solid #ced4da;
+      border-radius: 0.375rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #86b7fe;
+      box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2);
+    }
+
+    input[readonly] {
+      background-color: var(--readonly-bg);
+      color: #495057;
+      cursor: default;
+    }
+
+    button.btn {
+      width: 100%;
+      padding: 0.48rem 0.9rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #212529;
+      background-color: #f8f9fa;
+      border: 1px solid #ced4da;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    button.btn:hover {
+      background-color: #e9ecef;
+      border-color: #adb5bd;
+    }
+
+    button.btn:active {
+      background-color: #dee2e6;
+    }
+
+    /* Area Controls Row */
+    .area-grid {
+      display: grid;
+      grid-template-columns: 3fr 1fr 3fr 1fr 3fr;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .switch-row {
+      display: grid;
+      grid-template-columns: 4fr 3fr 1fr 3fr;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.92rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-label input {
+      appearance: none;
+      width: 2.2rem;
+      height: 1.15rem;
+      background: #ced4da;
+      border-radius: 1rem;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .switch-label input::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 0.9rem;
+      height: 0.9rem;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.15s ease;
+    }
+
+    .switch-label input:checked {
+      background: var(--primary);
+    }
+
+    .switch-label input:checked::after {
+      transform: translateX(1.05rem);
+    }
+
+    /* Plot Area */
+    .plot-wrap {
+      width: 100%;
+      margin: 0.5rem 0 1rem 0;
+    }
+
+    canvas#norm_plot {
+      width: 100%;
+      height: 360px;
+      display: block;
+      background: #ebebeb;
+      border-radius: 0.25rem;
+    }
+
+    .invalid-msg {
+      display: none;
+      height: 360px;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      border: 1px dashed var(--border);
+      border-radius: 0.25rem;
+    }
+
+    /* Cutoff Controls */
+    .cutoff-grid {
+      display: grid;
+      grid-template-columns: 3fr 2fr 2fr 2fr 3fr;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .cutoff-btn-row {
+      display: grid;
+      grid-template-columns: 3fr 6fr 3fr;
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 720px) {
+      .top-grid,
+      .area-grid,
+      .switch-row,
+      .cutoff-grid,
+      .cutoff-btn-row {
+        grid-template-columns: 1fr;
+      }
+      .spacer { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Card: Distribution Parameters & Logo -->
+    <div class="card">
+      <div class="card-header">
+        <span>Normal Distribution Calculator</span>
+        <span class="tip-wrap" tabindex="0">
+          <span class="tip-icon">i</span>
+          <span class="tip-box">
+            First, enter the mean and standard deviation (or standard error) you're dealing with. Note that if the graph goes away, that means you have something wrong (like an invalid St. Dev or a non-number in a box somewhere).
+          </span>
+        </span>
+      </div>
+      <div class="card-body">
+        <div class="top-grid">
+          <div>
+            <div class="param-inputs">
+              <div>
+                <label class="field-label" for="mean">Mean</label>
+                <input id="mean" type="text" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="sd">St. Dev/Err</label>
+                <input id="sd" type="text" value="1" />
+              </div>
+            </div>
+            <button id="update" type="button" class="btn">Update values</button>
+          </div>
+          <div class="logo-box">
+            <img src="logo.png?v=2" alt="SCSU logo" onerror="this.style.display='none'" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Card: Areas, Plot & Cutoffs -->
+    <div class="card">
+      <div class="card-body">
+        <!-- Area Input Boxes -->
+        <div class="area-grid">
+          <div>
+            <label class="field-label" for="ltarea">
+              <span>Left area</span>
+              <span class="tip-wrap" tabindex="0">
+                <span class="tip-icon">?</span>
+                <span class="tip-box">
+                  Remember, any invalid (usually, non-numeric) entries in the boxes will make the graph go away.
+                </span>
+              </span>
+            </label>
+            <input id="ltarea" type="text" value="0.1586553" />
+          </div>
+          <div class="spacer"></div>
+          <div>
+            <label class="field-label" for="mdarea_display">
+              <span>Middle area</span>
+              <span class="tip-wrap" tabindex="0">
+                <span class="tip-icon">!</span>
+                <span class="tip-box">
+                  For funsies, see if you can make the middle area negative and think what that means for how this is calculated (and how it shows up in the graph).
+                </span>
+              </span>
+            </label>
+            <input id="mdarea_display" type="text" value="0.682689" readonly />
+          </div>
+          <div class="spacer"></div>
+          <div>
+            <label class="field-label" for="rtarea">Right area</label>
+            <input id="rtarea" type="text" value="0.1586553" />
+          </div>
+        </div>
+
+        <!-- Area Controls -->
+        <div class="switch-row">
+          <label class="switch-label" for="lttail">
+            <input id="lttail" type="checkbox" checked />
+            <span>Show left tail</span>
+          </label>
+          <button id="areas" type="button" class="btn">Update areas</button>
+          <div class="spacer"></div>
+          <label class="switch-label" for="rttail">
+            <input id="rttail" type="checkbox" checked />
+            <span>Show right tail</span>
+          </label>
+        </div>
+
+        <!-- Normal Plot -->
+        <div class="plot-wrap">
+          <canvas id="norm_plot"></canvas>
+          <div id="invalid_msg" class="invalid-msg">
+            Invalid entry — enter valid numeric values (and St. Dev &gt; 0) to display the graph.
+          </div>
+        </div>
+
+        <!-- Cutoff Input Boxes -->
+        <div class="cutoff-grid">
+          <div class="spacer"></div>
+          <div>
+            <label class="field-label" for="ltco">Left cutoff</label>
+            <input id="ltco" type="text" value="-1" />
+          </div>
+          <div class="spacer"></div>
+          <div>
+            <label class="field-label" for="rtco">Right cutoff</label>
+            <input id="rtco" type="text" value="1" />
+          </div>
+          <div class="spacer"></div>
+        </div>
+
+        <div class="cutoff-btn-row">
+          <div class="spacer"></div>
+          <button id="cutoffs" type="button" class="btn">Update cutoffs</button>
+          <div class="spacer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Statistical Helper Functions (dnorm, pnorm, qnorm) ---
+    function dnorm(x, mean, sd) {
+      const z = (x - mean) / sd;
+      return Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
+    }
+
+    // High-accuracy erfc approximation (Numerical Recipes)
+    function erfc(x) {
+      const z = Math.abs(x);
+      const t = 1.0 / (1.0 + 0.5 * z);
+      const ans = t * Math.exp(
+        -z * z - 1.26551223 +
+        t * (1.00002368 +
+        t * (0.37409196 +
+        t * (0.09678418 +
+        t * (-0.18628806 +
+        t * (0.27886807 +
+        t * (-1.13520398 +
+        t * (1.48851587 +
+        t * (-0.82215223 +
+        t * 0.17087277))))))))
+      );
+      return x >= 0.0 ? ans : 2.0 - ans;
+    }
+
+    function pnorm(x, mean, sd, lowerTail = true) {
+      const z = (x - mean) / sd;
+      const p = 0.5 * erfc(-z / Math.SQRT2);
+      return lowerTail ? p : 1 - p;
+    }
+
+    // Peter Acklam's inverse standard normal CDF approximation
+    function qnormStd(p) {
+      if (p <= 0) return -Infinity;
+      if (p >= 1) return Infinity;
+      if (p === 0.5) return 0;
+
+      const a = [
+        -3.969683028665376e+01, 2.209460984245205e+02,
+        -2.759285104469687e+02, 1.383577518672690e+02,
+        -3.066479806614716e+01, 2.506628277459239e+00
+      ];
+      const b = [
+        -5.447609879822406e+01, 1.615858368580409e+02,
+        -1.556989798598866e+02, 6.680131188771972e+01,
+        -1.328068155288572e+01
+      ];
+      const c = [
+        -7.784894002430293e-03, -3.223964580411365e-01,
+        -2.400758277161838e+00, -2.549732539343734e+00,
+        4.374664141464968e+00, 2.938163982698783e+00
+      ];
+      const d = [
+        7.784695709041462e-03, 3.224671290700398e-01,
+        2.445134137142996e+00, 3.754408661907416e+00
+      ];
+
+      const pLow = 0.02425;
+      const pHigh = 1 - pLow;
+      let q, r;
+
+      if (p < pLow) {
+        q = Math.sqrt(-2 * Math.log(p));
+        return (((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) /
+               ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1);
+      } else if (p <= pHigh) {
+        q = p - 0.5;
+        r = q * q;
+        return (((((a[0]*r + a[1])*r + a[2])*r + a[3])*r + a[4])*r + a[5]) * q /
+               (((((b[0]*r + b[1])*r + b[2])*r + b[3])*r + b[4])*r + 1);
+      } else {
+        q = Math.sqrt(-2 * Math.log(1 - p));
+        return -(((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) /
+                ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1);
+      }
+    }
+
+    function qnorm(p, mean, sd, lowerTail = true) {
+      const prob = lowerTail ? p : 1 - p;
+      return mean + sd * qnormStd(prob);
+    }
+
+    // Mimic R's signif(x, 7) and round(x, 6)
+    function rSignif(x, digits = 7) {
+      if (!Number.isFinite(x)) return String(x);
+      return Number(x.toPrecision(digits)).toString();
+    }
+
+    function rRound(x, digits = 6) {
+      if (!Number.isFinite(x)) return String(x);
+      const factor = Math.pow(10, digits);
+      return (Math.round(x * factor) / factor).toString();
+    }
+
+    function parseStrictNumber(str) {
+      const trimmed = String(str).trim();
+      if (trimmed === "") return NaN;
+      const val = Number(trimmed);
+      return Number.isFinite(val) ? val : NaN;
+    }
+
+    // --- State matching Shiny reactiveVals ---
+    const state = {
+      mu: 0,
+      sigma: 1,
+      leftCut: -1,
+      rightCut: 1,
+      valid: true
+    };
+
+    const el = {
+      mean: document.getElementById("mean"),
+      sd: document.getElementById("sd"),
+      ltarea: document.getElementById("ltarea"),
+      mdarea: document.getElementById("mdarea_display"),
+      rtarea: document.getElementById("rtarea"),
+      lttail: document.getElementById("lttail"),
+      rttail: document.getElementById("rttail"),
+      ltco: document.getElementById("ltco"),
+      rtco: document.getElementById("rtco"),
+      canvas: document.getElementById("norm_plot"),
+      invalidMsg: document.getElementById("invalid_msg")
+    };
+
+    function setGraphVisibility(isValid) {
+      state.valid = isValid;
+      el.canvas.style.display = isValid ? "block" : "none";
+      el.invalidMsg.style.display = isValid ? "none" : "flex";
+    }
+
+    // --- Hatched Pattern Helper (matches ggpattern stripes) ---
+    function createStripePattern(ctx, angleDeg, strokeColor) {
+      const size = 12;
+      const pCanvas = document.createElement("canvas");
+      pCanvas.width = size;
+      pCanvas.height = size;
+      const pCtx = pCanvas.getContext("2d");
+
+      pCtx.strokeStyle = strokeColor;
+      pCtx.globalAlpha = 0.8;
+      pCtx.lineWidth = 2;
+
+      pCtx.beginPath();
+      if (angleDeg === 45) {
+        // Bottom-left to top-right diagonal stripes (matching ggplot +45 deg)
+        pCtx.moveTo(-2, size + 2);
+        pCtx.lineTo(size + 2, -2);
+        pCtx.moveTo(-2, 2);
+        pCtx.lineTo(2, -2);
+        pCtx.moveTo(size - 2, size + 2);
+        pCtx.lineTo(size + 2, size - 2);
+      } else {
+        // Top-left to bottom-right diagonal stripes (matching ggplot -45 deg)
+        pCtx.moveTo(-2, -2);
+        pCtx.lineTo(size + 2, size + 2);
+        pCtx.moveTo(-2, size - 2);
+        pCtx.lineTo(2, size + 2);
+        pCtx.moveTo(size - 2, -2);
+        pCtx.lineTo(size + 2, 2);
+      }
+      pCtx.stroke();
+
+      return ctx.createPattern(pCanvas, "repeat");
+    }
+
+    // --- Plot Renderer ---
+    function drawPlot() {
+      if (!state.valid) return;
+
+      const { mu, sigma, leftCut, rightCut } = state;
+      if (!Number.isFinite(mu) || !Number.isFinite(sigma) || sigma <= 0 ||
+          !Number.isFinite(leftCut) || !Number.isFinite(rightCut)) {
+        setGraphVisibility(false);
+        return;
+      }
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = el.canvas.getBoundingClientRect();
+      const width = rect.width || 800;
+      const height = 360;
+
+      el.canvas.width = Math.round(width * dpr);
+      el.canvas.height = Math.round(height * dpr);
+
+      const ctx = el.canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const pad = { top: 20, right: 24, bottom: 42, left: 24 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      // Clear background (#ebebeb matching ggplot2 default gray panel)
+      ctx.fillStyle = "#ebebeb";
+      ctx.fillRect(0, 0, width, height);
+
+      const xMin = Math.min(mu - 4 * sigma, leftCut - 0.5 * sigma);
+      const xMax = Math.max(mu + 4 * sigma, rightCut + 0.5 * sigma);
+      const yMax = dnorm(mu, mu, sigma) * 1.08;
+
+      const toX = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * plotW;
+      const toY = (y) => pad.top + plotH - (y / yMax) * plotH;
+
+      // Helper to fill a shaded tail region
+      function shadeTail(startX, endX, pattern) {
+        if (endX <= startX) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(toX(startX), toY(0));
+        const steps = 200;
+        for (let i = 0; i <= steps; i++) {
+          const x = startX + ((endX - startX) * i) / steps;
+          ctx.lineTo(toX(x), toY(dnorm(x, mu, sigma)));
+        }
+        ctx.lineTo(toX(endX), toY(0));
+        ctx.closePath();
+        ctx.fillStyle = pattern;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Left tail shading + dashed line
+      if (el.lttail.checked) {
+        const clampedLeft = Math.max(xMin, Math.min(xMax, leftCut));
+        shadeTail(xMin, clampedLeft, createStripePattern(ctx, 45, "red"));
+
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = "#595959"; // gray35
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(toX(leftCut), pad.top);
+        ctx.lineTo(toX(leftCut), toY(0));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Right tail shading + dashed line
+      if (el.rttail.checked) {
+        const clampedRight = Math.max(xMin, Math.min(xMax, rightCut));
+        shadeTail(clampedRight, xMax, createStripePattern(ctx, -45, "black"));
+
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = "#595959"; // gray35
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(toX(rightCut), pad.top);
+        ctx.lineTo(toX(rightCut), toY(0));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Normal density curve
+      ctx.beginPath();
+      const curveSteps = 400;
+      for (let i = 0; i <= curveSteps; i++) {
+        const x = xMin + ((xMax - xMin) * i) / curveSteps;
+        const y = dnorm(x, mu, sigma);
+        if (i === 0) ctx.moveTo(toX(x), toY(y));
+        else ctx.lineTo(toX(x), toY(y));
+      }
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Horizontal baseline at y = 0
+      ctx.beginPath();
+      ctx.moveTo(pad.left, toY(0));
+      ctx.lineTo(width - pad.right, toY(0));
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // X-axis ticks at mu + k * sigma
+      const kStart = Math.floor((xMin - mu) / sigma);
+      const kEnd = Math.ceil((xMax - mu) / sigma);
+      ctx.fillStyle = "#333333";
+      ctx.font = "15px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "center";
+
+      for (let k = kStart; k <= kEnd; k++) {
+        const tickVal = mu + k * sigma;
+        if (tickVal < xMin || tickVal > xMax) continue;
+        const px = toX(tickVal);
+
+        ctx.beginPath();
+        ctx.moveTo(px, toY(0));
+        ctx.lineTo(px, toY(0) + 5);
+        ctx.strokeStyle = "#333333";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        const label = (Math.round(tickVal * 100) / 100).toString();
+        ctx.fillText(label, px, toY(0) + 23);
+      }
+    }
+
+    // --- Event Handlers matching Shiny observers ---
+
+    // 1. Update values (mean / sd) -> resets cutoffs to mu +/- sigma
+    document.getElementById("update").addEventListener("click", () => {
+      const mu = parseStrictNumber(el.mean.value);
+      const sigma = parseStrictNumber(el.sd.value);
+
+      if (!Number.isFinite(mu) || !Number.isFinite(sigma) || sigma <= 0) {
+        setGraphVisibility(false);
+        return;
+      }
+
+      const leftCut = mu - sigma;
+      const rightCut = mu + sigma;
+      const lt = pnorm(leftCut, mu, sigma, true);
+      const rt = pnorm(rightCut, mu, sigma, false);
+      const md = 1 - lt - rt;
+
+      state.mu = mu;
+      state.sigma = sigma;
+      state.leftCut = leftCut;
+      state.rightCut = rightCut;
+
+      el.ltco.value = rSignif(leftCut, 7);
+      el.rtco.value = rSignif(rightCut, 7);
+      el.ltarea.value = rSignif(lt, 7);
+      el.mdarea.value = rSignif(md, 7);
+      el.rtarea.value = rSignif(rt, 7);
+
+      setGraphVisibility(true);
+      drawPlot();
+    });
+
+    // 2. Update cutoffs -> recalculates areas
+    document.getElementById("cutoffs").addEventListener("click", () => {
+      const mu = parseStrictNumber(el.mean.value);
+      const sigma = parseStrictNumber(el.sd.value);
+      const leftCut = parseStrictNumber(el.ltco.value);
+      const rightCut = parseStrictNumber(el.rtco.value);
+
+      if (!Number.isFinite(mu) || !Number.isFinite(sigma) || sigma <= 0 ||
+          !Number.isFinite(leftCut) || !Number.isFinite(rightCut)) {
+        setGraphVisibility(false);
+        return;
+      }
+
+      const lt = pnorm(leftCut, mu, sigma, true);
+      const rt = pnorm(rightCut, mu, sigma, false);
+      const md = 1 - lt - rt;
+
+      state.mu = mu;
+      state.sigma = sigma;
+      state.leftCut = leftCut;
+      state.rightCut = rightCut;
+
+      el.ltarea.value = rRound(lt, 6);
+      el.mdarea.value = rRound(md, 6);
+      el.rtarea.value = rRound(rt, 6);
+
+      setGraphVisibility(true);
+      drawPlot();
+    });
+
+    // 3. Update areas -> recalculates cutoffs
+    document.getElementById("areas").addEventListener("click", () => {
+      const mu = parseStrictNumber(el.mean.value);
+      const sigma = parseStrictNumber(el.sd.value);
+      const lt = parseStrictNumber(el.ltarea.value);
+      const rt = parseStrictNumber(el.rtarea.value);
+
+      if (!Number.isFinite(mu) || !Number.isFinite(sigma) || sigma <= 0 ||
+          !Number.isFinite(lt) || !Number.isFinite(rt) ||
+          lt <= 0 || lt >= 1 || rt <= 0 || rt >= 1) {
+        setGraphVisibility(false);
+        return;
+      }
+
+      const leftCut = qnorm(lt, mu, sigma, true);
+      const rightCut = qnorm(rt, mu, sigma, false);
+      const md = 1 - lt - rt;
+
+      state.mu = mu;
+      state.sigma = sigma;
+      state.leftCut = leftCut;
+      state.rightCut = rightCut;
+
+      el.mdarea.value = rRound(md, 6);
+      el.ltco.value = rRound(leftCut, 6);
+      el.rtco.value = rRound(rightCut, 6);
+
+      setGraphVisibility(true);
+      drawPlot();
+    });
+
+    // 4. Tail switches & window resize redraw plot immediately
+    el.lttail.addEventListener("change", drawPlot);
+    el.rttail.addEventListener("change", drawPlot);
+    window.addEventListener("resize", drawPlot);
+
+    // Initial render
+    drawPlot();
+  </script>
+</body>
+</html>
